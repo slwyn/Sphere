@@ -59,11 +59,45 @@ export default function JobListings({ user }) {
   const fetchJobs = async () => {
     try {
       const data = await getJobs();
+      
+      // TEMPORARY DEMO DATA
+      // DEMO PURPOSES ONLY
+      // REMOVE BEFORE PRODUCTION
+      const demoJob = {
+        id: 'demo-job-1',
+        title: 'Soft Engineer',
+        company: 'HireSphere',
+        job_type: 'Full-time',
+        description: 'weaa',
+        location: 'Manila, Philippines',
+        salary_range: 'Competitive',
+        posted_date: '2026-05-09T00:00:00Z',
+        slots: 1
+      };
+
       if (data.success) {
-        setJobs(data.jobs);
+        setJobs([demoJob, ...data.jobs]);
+      } else {
+        setJobs([demoJob]);
       }
     } catch (error) {
       console.error("Error fetching jobs:", error);
+      
+      // TEMPORARY DEMO DATA
+      // DEMO PURPOSES ONLY
+      // REMOVE BEFORE PRODUCTION
+      const demoJob = {
+        id: 'demo-job-1',
+        title: 'Soft Engineer',
+        company: 'HireSphere',
+        job_type: 'Full-time',
+        description: 'weaa',
+        location: 'Manila, Philippines',
+        salary_range: 'Competitive',
+        posted_date: '2026-05-09T00:00:00Z',
+        slots: 1
+      };
+      setJobs([demoJob]);
     } finally {
       setLoading(false);
     }

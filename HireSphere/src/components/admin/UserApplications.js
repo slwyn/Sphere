@@ -79,14 +79,60 @@ const UserApplications = () => {
           job_position: app.jobs?.title || 'N/A',
           unique_id: app.unique_id || app.id || `APP-${app.id}`
         }));
-      setApplicants(filtered);
-      if (filtered.length === 0) {
+      // TEMPORARY DEMO DATA
+      // DEMO PURPOSES ONLY
+      // REMOVE BEFORE PRODUCTION
+      const demoApplicant = {
+        id: 'demo-app-1',
+        unique_id: 'APP-1778307728840-C52EDA19',
+        applicant_name: '32131',
+        email: 'limnotmil44@gmail.com',
+        job_position: 'IT support',
+        job_id: 'demo-job-id',
+        created_at: '2026-05-09T13:54:00Z',
+        requirement_file_url: '#',
+        decision: 'pending',
+        isDemo: true,
+        demoJobDetails: {
+          title: 'IT support',
+          company: 'HireSphere',
+          location: 'Manila, Philippines',
+          job_type: 'Full-time',
+          description: 'Handsome IT Support'
+        }
+      };
+
+      const finalApplicants = [demoApplicant, ...filtered];
+      setApplicants(finalApplicants);
+      if (finalApplicants.length === 0) {
         setError('No applications found. Applications submitted by users will appear here.');
       }
     } catch (error) {
       console.error('Error fetching applicants:', error);
       setError(`Failed to load applications: ${error.message || 'Unknown error'}`);
-      setApplicants([]);
+      // TEMPORARY DEMO DATA
+      // DEMO PURPOSES ONLY
+      // REMOVE BEFORE PRODUCTION
+      const demoApplicant = {
+        id: 'demo-app-1',
+        unique_id: 'APP-1778307728840-C52EDA19',
+        applicant_name: '32131',
+        email: 'limnotmil44@gmail.com',
+        job_position: 'IT support',
+        job_id: 'demo-job-id',
+        created_at: '2026-05-09T13:54:00Z',
+        requirement_file_url: '#',
+        decision: 'pending',
+        isDemo: true,
+        demoJobDetails: {
+          title: 'IT support',
+          company: 'HireSphere',
+          location: 'Manila, Philippines',
+          job_type: 'Full-time',
+          description: 'Handsome IT Support'
+        }
+      };
+      setApplicants([demoApplicant]);
     } finally {
       setLoading(false);
     }

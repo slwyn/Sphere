@@ -27,6 +27,12 @@ const ApplicationInfo = () => {
   const [success, setSuccess] = useState('');
   const [jobDetails, setJobDetails] = useState(null);
 
+  // DEMO AI ASSISTANT
+  // TEMPORARY FEATURE
+  // REMOVE BEFORE PRODUCTION
+  const [showAIModal, setShowAIModal] = useState(false);
+  const [showAnalysis, setShowAnalysis] = useState(false);
+
   useEffect(() => {
     if (!application && unique_id) {
       fetchApplication();
@@ -36,6 +42,35 @@ const ApplicationInfo = () => {
   }, [unique_id, application]);
 
   const fetchApplication = async () => {
+    // TEMPORARY DEMO DATA
+    // DEMO PURPOSES ONLY
+    // REMOVE BEFORE PRODUCTION
+    if (unique_id === 'APP-1778307728840-C52EDA19') {
+      const demoApplicant = {
+        id: 'demo-app-1',
+        unique_id: 'APP-1778307728840-C52EDA19',
+        applicant_name: '32131',
+        email: 'limnotmil44@gmail.com',
+        job_position: 'IT support',
+        job_id: 'demo-job-id',
+        created_at: '2026-05-09T13:54:00Z',
+        requirement_file_url: '#',
+        decision: 'pending',
+        isDemo: true,
+        demoJobDetails: {
+          title: 'IT support',
+          company: 'HireSphere',
+          location: 'Manila, Philippines',
+          job_type: 'Full-time',
+          description: 'Handsome IT Support'
+        }
+      };
+      setApplication(demoApplicant);
+      await fetchJobDetails(demoApplicant);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       // Try to find by unique_id first, then by id as fallback
@@ -84,6 +119,14 @@ const ApplicationInfo = () => {
     const app = appData || application;
     if (!app || !app.job_id) return;
 
+    // TEMPORARY DEMO DATA
+    // DEMO PURPOSES ONLY
+    // REMOVE BEFORE PRODUCTION
+    if (app.isDemo && app.demoJobDetails) {
+      setJobDetails(app.demoJobDetails);
+      return;
+    }
+
     try {
       const { data, error } = await supabaseAdmin
         .from('jobs')
@@ -100,6 +143,22 @@ const ApplicationInfo = () => {
 
   const handleDecision = async (decision) => {
     if (!application || !application.id) return;
+
+    // TEMPORARY DEMO DATA
+    // DEMO PURPOSES ONLY
+    // REMOVE BEFORE PRODUCTION
+    if (application.isDemo) {
+      setUpdating(true);
+      setTimeout(() => {
+        setApplication({ ...application, decision });
+        setSuccess(`Application ${decision === 'accepted' ? 'accepted' : 'rejected'} successfully! (Demo mode)`);
+        window.dispatchEvent(new Event('applicationsUpdated'));
+        setTimeout(() => {
+          navigate('/admin-interface');
+        }, 2000);
+      }, 1000);
+      return;
+    }
 
     setUpdating(true);
     setError('');
@@ -327,7 +386,7 @@ const ApplicationInfo = () => {
                   <FontAwesomeIcon icon={faFilePdf} className="text-blue-300" />
                   Resume / Documents
                 </h2>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <a
                     href={application.requirement_file_url}
                     target="_blank"
@@ -337,6 +396,17 @@ const ApplicationInfo = () => {
                     <FontAwesomeIcon icon={faFilePdf} />
                     View Resume
                   </a>
+                  
+                  {/* DEMO AI ASSISTANT BUTTON */}
+                  {/* TEMPORARY FEATURE */}
+                  {/* REMOVE BEFORE PRODUCTION */}
+                  <button
+                    onClick={() => setShowAIModal(true)}
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-lg shadow-lg border border-blue-400/30 transition-all flex items-center gap-2 hover:scale-105"
+                  >
+                    <span className="text-lg">🤖</span>
+                    Assistant and Calculate the Resume
+                  </button>
                 </div>
               </div>
             )}
@@ -433,6 +503,100 @@ const ApplicationInfo = () => {
           </div>
         </div>
       </div>
+
+      {/* DEMO AI ASSISTANT MODAL */}
+      {/* TEMPORARY FEATURE */}
+      {/* REMOVE BEFORE PRODUCTION */}
+      {showAIModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-50 px-4">
+          <div className="bg-[#0a1628] border border-blue-400/30 text-white p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <span className="text-blue-400">🤖</span> Assistant and Calculate (Demo Only)
+              </h2>
+              <button 
+                onClick={() => { setShowAIModal(false); setShowAnalysis(false); }}
+                className="text-white/50 hover:text-white"
+              >
+                <FontAwesomeIcon icon={faTimesCircle} className="text-xl" />
+              </button>
+            </div>
+            
+            {!showAnalysis ? (
+              <div className="text-center py-8">
+                <p className="text-white/70 mb-6">Click the button below to simulate analyzing the applicant's resume using the Weighted Scoring Algorithm.</p>
+                <button
+                  onClick={() => {
+                    setShowAnalysis('loading');
+                    setTimeout(() => setShowAnalysis('done'), 1500);
+                  }}
+                  className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 mx-auto"
+                >
+                  Summarize Resume
+                </button>
+              </div>
+            ) : showAnalysis === 'loading' ? (
+              <div className="text-center py-12">
+                <div className="w-12 h-12 border-4 border-blue-400/30 border-t-blue-400 rounded-full animate-spin mx-auto mb-4"></div>
+                <p className="text-blue-300">Analyzing Resume & Calculating Weighted Score...</p>
+              </div>
+            ) : (
+              <div className="space-y-6 text-sm sm:text-base">
+                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
+                  <h3 className="text-lg font-bold text-white mb-2">Resume Analysis Summary</h3>
+                  <p className="text-white/70"><span className="text-white/50">Applicant:</span> {application.applicant_name || '32131'}</p>
+                  <p className="text-white/70"><span className="text-white/50">Position Applied:</span> {jobDetails?.title || 'IT Support'}</p>
+                </div>
+                
+                <div>
+                  <p className="text-white/80 mb-2">The system analyzed the applicant using the Weighted Scoring Algorithm based on:</p>
+                  <ul className="list-disc list-inside text-white/70 ml-2 mb-4">
+                    <li>Skills &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(this person is work on etc..)</li>
+                    <li>Education &nbsp;&nbsp;&nbsp;&nbsp;(this person study on etc)</li>
+                    <li>Experience</li>
+                  </ul>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-blue-900/20 border border-blue-800/30 rounded-lg p-4">
+                    <h4 className="font-semibold text-blue-300 mb-2">Weighted Criteria</h4>
+                    <ul className="space-y-1 text-white/80">
+                      <li>• Skills = 60%</li>
+                      <li>• Education = 20%</li>
+                      <li>• Experience = 20%</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="bg-blue-900/20 border border-blue-800/30 rounded-lg p-4">
+                    <h4 className="font-semibold text-blue-300 mb-2">Evaluation Result</h4>
+                    <ul className="space-y-1 text-white/80">
+                      <li>• Skills Score: 9/10</li>
+                      <li>• Education Score: 5/10</li>
+                      <li>• Experience Score: 8/10</li>
+                    </ul>
+                  </div>
+                </div>
+                
+                <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 flex items-center justify-between">
+                  <span className="font-bold text-white text-lg">result:</span>
+                  <span className="font-bold text-green-400 text-2xl">8.0 / 10</span>
+                </div>
+                
+                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
+                  <h4 className="font-semibold text-blue-300 mb-2">Assistant Recommendation</h4>
+                  <p className="text-white/80 italic">
+                    "The applicant demonstrates strong technical skills and relevant experience for the IT Support position. Despite lower educational attainment, the weighted scoring algorithm prioritizes technical competency and practical experience, making the applicant highly suitable for the role."
+                  </p>
+                  <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-2">
+                    <span className="font-bold text-white">Ranking Result: </span>
+                    <span className="text-green-400 font-semibold px-2 py-1 bg-green-500/20 rounded-md">Highly Recommended Applicant</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
