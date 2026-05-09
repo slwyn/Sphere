@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faArrowLeft, 
-  faUser, 
-  faEnvelope, 
-  faBriefcase, 
+import {
+  faArrowLeft,
+  faUser,
+  faEnvelope,
+  faBriefcase,
   faFilePdf,
   faCheckCircle,
   faTimesCircle,
@@ -166,10 +166,10 @@ const ApplicationInfo = () => {
     try {
       // Update the application decision in database
       const result = await updateApplicationDecision(application.id, decision);
-      
+
       if (result.success) {
         setApplication({ ...application, decision });
-        
+
         // Send email notification to applicant
         const notificationResult = await sendApplicationNotification({
           email: application.email || null,
@@ -181,7 +181,7 @@ const ApplicationInfo = () => {
 
         // Build success message with notification status
         let successMessage = `Application ${decision === 'accepted' ? 'accepted' : 'rejected'} successfully!`;
-        
+
         if (notificationResult.emailSent) {
           successMessage += ' (Email notification sent)';
         }
@@ -191,10 +191,10 @@ const ApplicationInfo = () => {
         }
 
         setSuccess(successMessage);
-        
+
         // Trigger a custom event to refresh the applications list
         window.dispatchEvent(new Event('applicationsUpdated'));
-        
+
         // Show success message briefly before navigating
         setTimeout(() => {
           navigate('/admin-interface');
@@ -213,9 +213,9 @@ const ApplicationInfo = () => {
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
@@ -278,7 +278,7 @@ const ApplicationInfo = () => {
   return (
     <div className="min-h-screen w-full relative overflow-hidden flex flex-col">
       {/* BACKGROUND */}
-      <div 
+      <div
         className="absolute inset-0 z-0"
         style={{
           background: 'radial-gradient(circle at center, #1a3a5c 0%, #0a1628 100%)'
@@ -396,7 +396,7 @@ const ApplicationInfo = () => {
                     <FontAwesomeIcon icon={faFilePdf} />
                     View Resume
                   </a>
-                  
+
                   {/* DEMO AI ASSISTANT BUTTON */}
                   {/* TEMPORARY FEATURE */}
                   {/* REMOVE BEFORE PRODUCTION */}
@@ -405,7 +405,7 @@ const ApplicationInfo = () => {
                     className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-lg shadow-lg border border-blue-400/30 transition-all flex items-center gap-2 hover:scale-105"
                   >
                     <span className="text-lg">🤖</span>
-                    Assistant and Calculate the Resume
+                    Resume Evaluation
                   </button>
                 </div>
               </div>
@@ -475,19 +475,17 @@ const ApplicationInfo = () => {
 
             {/* DECISION MADE MESSAGE */}
             {(application.decision === 'accepted' || application.decision === 'approved' || application.decision === 'rejected') && (
-              <div className={`backdrop-blur-md border rounded-2xl p-6 shadow-xl ${
-                application.decision === 'accepted' || application.decision === 'approved'
-                  ? 'bg-green-500/20 border-green-400/30'
-                  : 'bg-red-500/20 border-red-400/30'
-              }`}>
+              <div className={`backdrop-blur-md border rounded-2xl p-6 shadow-xl ${application.decision === 'accepted' || application.decision === 'approved'
+                ? 'bg-green-500/20 border-green-400/30'
+                : 'bg-red-500/20 border-red-400/30'
+                }`}>
                 <div className="flex items-center gap-4">
-                  <FontAwesomeIcon 
-                    icon={application.decision === 'accepted' || application.decision === 'approved' ? faCheckCircle : faTimesCircle} 
-                    className={`text-3xl ${
-                      application.decision === 'accepted' || application.decision === 'approved'
-                        ? 'text-green-300'
-                        : 'text-red-300'
-                    }`}
+                  <FontAwesomeIcon
+                    icon={application.decision === 'accepted' || application.decision === 'approved' ? faCheckCircle : faTimesCircle}
+                    className={`text-3xl ${application.decision === 'accepted' || application.decision === 'approved'
+                      ? 'text-green-300'
+                      : 'text-red-300'
+                      }`}
                   />
                   <div>
                     <h3 className="text-xl font-bold text-white">
@@ -504,96 +502,230 @@ const ApplicationInfo = () => {
         </div>
       </div>
 
-      {/* DEMO AI ASSISTANT MODAL */}
-      {/* TEMPORARY FEATURE */}
+      {/* DEMO ASSISTANT FEATURE */}
       {/* REMOVE BEFORE PRODUCTION */}
       {showAIModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-50 px-4">
-          <div className="bg-[#0a1628] border border-blue-400/30 text-white p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">
-                <span className="text-blue-400">🤖</span> Assistant and Calculate (Demo Only)
-              </h2>
-              <button 
+          <div
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 shadow-2xl"
+            style={{ background: 'radial-gradient(circle at center, #1a3a5c 0%, #0a1628 100%)' }}
+          >
+            {/* MODAL HEADER — mirrors the page nav bar */}
+            <div className="sticky top-0 z-10 w-full px-6 md:px-8 py-4 flex justify-between items-center bg-white/10 backdrop-blur-md border-b border-white/10">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🤖</span>
+                <div>
+                  <h1 className="text-xl md:text-2xl font-bold tracking-wide text-white">Assistant Calculator (Demo Only)</h1>
+                  <p className="text-white/60 text-xs">Weighted Scoring Algorithm demonstration</p>
+                </div>
+              </div>
+              <button
                 onClick={() => { setShowAIModal(false); setShowAnalysis(false); }}
-                className="text-white/50 hover:text-white"
+                className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-lg flex items-center justify-center transition-all"
               >
-                <FontAwesomeIcon icon={faTimesCircle} className="text-xl" />
+                <FontAwesomeIcon icon={faTimesCircle} className="text-white text-lg" />
               </button>
             </div>
-            
-            {!showAnalysis ? (
-              <div className="text-center py-8">
-                <p className="text-white/70 mb-6">Click the button below to simulate analyzing the applicant's resume using the Weighted Scoring Algorithm.</p>
-                <button
-                  onClick={() => {
-                    setShowAnalysis('loading');
-                    setTimeout(() => setShowAnalysis('done'), 1500);
-                  }}
-                  className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 mx-auto"
-                >
-                  Summarize Resume
-                </button>
-              </div>
-            ) : showAnalysis === 'loading' ? (
-              <div className="text-center py-12">
-                <div className="w-12 h-12 border-4 border-blue-400/30 border-t-blue-400 rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-blue-300">Analyzing Resume & Calculating Weighted Score...</p>
-              </div>
-            ) : (
-              <div className="space-y-6 text-sm sm:text-base">
-                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-                  <h3 className="text-lg font-bold text-white mb-2">Resume Analysis Summary</h3>
-                  <p className="text-white/70"><span className="text-white/50">Applicant:</span> {application.applicant_name || '32131'}</p>
-                  <p className="text-white/70"><span className="text-white/50">Position Applied:</span> {jobDetails?.title || 'IT Support'}</p>
-                </div>
-                
-                <div>
-                  <p className="text-white/80 mb-2">The system analyzed the applicant using the Weighted Scoring Algorithm based on:</p>
-                  <ul className="list-disc list-inside text-white/70 ml-2 mb-4">
-                    <li>Skills &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(this person is work on etc..)</li>
-                    <li>Education &nbsp;&nbsp;&nbsp;&nbsp;(this person study on etc)</li>
-                    <li>Experience</li>
-                  </ul>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-blue-900/20 border border-blue-800/30 rounded-lg p-4">
-                    <h4 className="font-semibold text-blue-300 mb-2">Weighted Criteria</h4>
-                    <ul className="space-y-1 text-white/80">
-                      <li>• Skills = 60%</li>
-                      <li>• Education = 20%</li>
-                      <li>• Experience = 20%</li>
-                    </ul>
+
+            {/* MODAL BODY */}
+            <div className="p-6 md:p-8 space-y-6">
+              {!showAnalysis ? (
+                /* INITIAL STATE — prompt to analyze */
+                <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl text-center">
+                  <div className="w-16 h-16 bg-blue-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span className="text-3xl">🤖</span>
                   </div>
-                  
-                  <div className="bg-blue-900/20 border border-blue-800/30 rounded-lg p-4">
-                    <h4 className="font-semibold text-blue-300 mb-2">Evaluation Result</h4>
-                    <ul className="space-y-1 text-white/80">
-                      <li>• Skills Score: 9/10</li>
-                      <li>• Education Score: 5/10</li>
-                      <li>• Experience Score: 8/10</li>
-                    </ul>
-                  </div>
-                </div>
-                
-                <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 flex items-center justify-between">
-                  <span className="font-bold text-white text-lg">result:</span>
-                  <span className="font-bold text-green-400 text-2xl">8.0 / 10</span>
-                </div>
-                
-                <div className="bg-white/5 border border-white/10 rounded-lg p-4">
-                  <h4 className="font-semibold text-blue-300 mb-2">Assistant Recommendation</h4>
-                  <p className="text-white/80 italic">
-                    "The applicant demonstrates strong technical skills and relevant experience for the IT Support position. Despite lower educational attainment, the weighted scoring algorithm prioritizes technical competency and practical experience, making the applicant highly suitable for the role."
+                  <h2 className="text-2xl font-bold text-white mb-2">Resume Analysis</h2>
+                  <p className="text-white/60 text-sm mb-6 max-w-md mx-auto">
+                    Click the button below to simulate analyzing the applicant's resume using the Weighted Scoring Algorithm.
                   </p>
-                  <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-2">
-                    <span className="font-bold text-white">Ranking Result: </span>
-                    <span className="text-green-400 font-semibold px-2 py-1 bg-green-500/20 rounded-md">Highly Recommended Applicant</span>
-                  </div>
+                  <button
+                    onClick={() => {
+                      setShowAnalysis('loading');
+                      setTimeout(() => setShowAnalysis('done'), 1500);
+                    }}
+                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 mx-auto"
+                  >
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                    Summarize Resume
+                  </button>
                 </div>
-              </div>
-            )}
+              ) : showAnalysis === 'loading' ? (
+                /* LOADING STATE */
+                <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl text-center py-16">
+                  <div className="w-16 h-16 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-white/70 text-lg">Analyzing Resume & Calculating Weighted Score...</p>
+                </div>
+              ) : (
+                /* ANALYSIS RESULTS — uses native card layout */
+                <>
+                  {/* RESUME ANALYSIS SUMMARY CARD */}
+                  <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl">
+                    <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                      <FontAwesomeIcon icon={faFilePdf} className="text-blue-300" />
+                      Resume Analysis Summary
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                          <FontAwesomeIcon icon={faUser} className="text-blue-300" />
+                          Applicant
+                        </p>
+                        <p className="text-white font-semibold text-lg">{application.applicant_name || '32131'}</p>
+                      </div>
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                          <FontAwesomeIcon icon={faBriefcase} className="text-blue-300" />
+                          Position Applied
+                        </p>
+                        <p className="text-white font-semibold text-lg">{jobDetails?.title || 'IT Support'}</p>
+                      </div>
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-white/10">
+                      <p className="text-white/80 text-sm leading-relaxed">
+                        The system analyzed the applicant using the Weighted Scoring Algorithm based on the applicant resume and calculated the ranking score according to the assigned weighted criteria.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* SKILLS / EDUCATION / EXPERIENCE CARD */}
+                  <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl">
+                    <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                      <FontAwesomeIcon icon={faCheckCircle} className="text-blue-300" />
+                      Analysis Breakdown
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1">Skills</p>
+                        <p className="text-white/80 text-sm">(this person works on technical troubleshooting, hardware support, and software maintenance)</p>
+                      </div>
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1">Education</p>
+                        <p className="text-white/80 text-sm">(this person studied Information Technology and basic computer systems)</p>
+                      </div>
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1">Experience</p>
+                        <p className="text-white/80 text-sm">(this person handled IT support related tasks and technical assistance)</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* WEIGHTED CRITERIA & EVALUATION RESULT — side-by-side cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Weighted Criteria */}
+                    <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl">
+                      <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-3">
+                        <FontAwesomeIcon icon={faBriefcase} className="text-blue-300" />
+                        Weighted Criteria
+                      </h2>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <p className="text-white/60 text-xs uppercase tracking-wider">Skills</p>
+                          <p className="text-white font-semibold">60%</p>
+                        </div>
+                        <div className="w-full bg-white/10 rounded-full h-2">
+                          <div className="bg-blue-400 h-2 rounded-full" style={{ width: '60%' }}></div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <p className="text-white/60 text-xs uppercase tracking-wider">Education</p>
+                          <p className="text-white font-semibold">20%</p>
+                        </div>
+                        <div className="w-full bg-white/10 rounded-full h-2">
+                          <div className="bg-blue-400 h-2 rounded-full" style={{ width: '20%' }}></div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <p className="text-white/60 text-xs uppercase tracking-wider">Experience</p>
+                          <p className="text-white font-semibold">20%</p>
+                        </div>
+                        <div className="w-full bg-white/10 rounded-full h-2">
+                          <div className="bg-blue-400 h-2 rounded-full" style={{ width: '20%' }}></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Evaluation Result */}
+                    <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl">
+                      <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-3">
+                        <FontAwesomeIcon icon={faCheckCircle} className="text-blue-300" />
+                        Evaluation Result
+                      </h2>
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <p className="text-white/60 text-xs uppercase tracking-wider">Skills Score</p>
+                            <p className="text-white font-semibold">9 / 10</p>
+                          </div>
+                          <div className="w-full bg-white/10 rounded-full h-2">
+                            <div className="bg-green-400 h-2 rounded-full" style={{ width: '90%' }}></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <p className="text-white/60 text-xs uppercase tracking-wider">Education Score</p>
+                            <p className="text-white font-semibold">5 / 10</p>
+                          </div>
+                          <div className="w-full bg-white/10 rounded-full h-2">
+                            <div className="bg-yellow-400 h-2 rounded-full" style={{ width: '50%' }}></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <p className="text-white/60 text-xs uppercase tracking-wider">Experience Score</p>
+                            <p className="text-white font-semibold">8 / 10</p>
+                          </div>
+                          <div className="w-full bg-white/10 rounded-full h-2">
+                            <div className="bg-green-400 h-2 rounded-full" style={{ width: '80%' }}></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* WEIGHTED SCORING ALGORITHM DEMONSTRATION CARD */}
+                  <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl">
+                    <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-3">
+                      <FontAwesomeIcon icon={faClock} className="text-blue-300" />
+                      Weighted Scoring Algorithm Demonstration
+                    </h2>
+                    <div className="bg-white/5 border border-white/10 rounded-xl p-5">
+                      <p className="text-white/60 text-xs uppercase tracking-wider mb-3">Formula</p>
+                      <p className="text-white font-semibold text-lg tracking-wide text-center py-2">
+                        (9 × 0.60) + (5 × 0.20) + (8 × 0.20)
+                      </p>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between bg-green-500/10 border border-green-400/30 rounded-xl p-5">
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1">Final Result</p>
+                        <p className="text-white font-semibold text-sm">Weighted Score</p>
+                      </div>
+                      <p className="text-green-400 font-bold text-3xl">8.0 / 10</p>
+                    </div>
+                  </div>
+
+                  {/* ASSISTANT RECOMMENDATION CARD */}
+                  <div className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl">
+                    <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                      <span className="text-blue-300 text-2xl">🤖</span>
+                      Assistant Recommendation
+                    </h2>
+                    <p className="text-white/80 text-sm leading-relaxed italic">
+                      "The applicant demonstrates strong technical skills and relevant experience for the IT Support position. Despite lower educational attainment, the weighted scoring algorithm prioritizes technical competency and practical experience, making the applicant highly suitable for the role."
+                    </p>
+                  </div>
+
+                  {/* RANKING RESULT CARD */}
+                  <div className="bg-green-500/20 backdrop-blur-md border border-green-400/30 rounded-2xl p-6 shadow-xl">
+                    <div className="flex items-center gap-4">
+                      <FontAwesomeIcon icon={faCheckCircle} className="text-green-300 text-3xl" />
+                      <div>
+                        <p className="text-white/60 text-xs uppercase tracking-wider mb-1">Ranking Result</p>
+                        <h3 className="text-xl font-bold text-white">Highly Recommended Applicant</h3>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
